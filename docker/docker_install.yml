@@ -1,0 +1,41 @@
+---
+- name: Install Docker (Ubuntu official)
+  hosts: wsl2-ubuntu
+  become: yes
+  tasks:
+    - name: Update apt cache
+      apt: update_cache=yes
+
+    - name: Install Docker + Compose
+      apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+
+    - name: Start Docker service
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add user to docker group
+      user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: yes
+
+    - name: Show completion message
+      debug:
+        msg: |
+          ✅ Dockerインストール完了！
+          
+          次に以下のコマンドを実行：
+          $ newgrp docker          # 即時反映
+          # または WSL再起動
+          
+          確認：
+          $ docker --version
+          $ docker compose version
+
+
